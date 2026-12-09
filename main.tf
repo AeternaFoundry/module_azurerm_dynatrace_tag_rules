@@ -35,5 +35,15 @@ resource "azurerm_dynatrace_tag_rules" "dynatrace_tag_rules" {
       sending_metrics_enabled = metric_rule.value.sending_metrics_enabled
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

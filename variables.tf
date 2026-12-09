@@ -19,6 +19,11 @@ Optional:
             - name (required)
             - value (required)
         - sending_metrics_enabled (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -42,6 +47,69 @@ EOT
       })))
       sending_metrics_enabled = optional(bool)
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.dynatrace_tag_rules : (
+        length(v.name) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dynatrace_tag_rules : (
+        v.log_rule == null || (v.log_rule.filtering_tag == null || alltrue([for item in v.log_rule.filtering_tag : (contains(["Include", "Exclude"], item.action))]))
+      )
+    ])
+    error_message = "must be one of: Include, Exclude"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dynatrace_tag_rules : (
+        v.log_rule == null || (v.log_rule.filtering_tag == null || alltrue([for item in v.log_rule.filtering_tag : (length(item.name) > 0)]))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dynatrace_tag_rules : (
+        v.log_rule == null || (v.log_rule.filtering_tag == null || alltrue([for item in v.log_rule.filtering_tag : (length(item.value) > 0)]))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dynatrace_tag_rules : (
+        v.metric_rule == null || (v.metric_rule.filtering_tag == null || alltrue([for item in v.metric_rule.filtering_tag : (contains(["Include", "Exclude"], item.action))]))
+      )
+    ])
+    error_message = "must be one of: Include, Exclude"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dynatrace_tag_rules : (
+        v.metric_rule == null || (v.metric_rule.filtering_tag == null || alltrue([for item in v.metric_rule.filtering_tag : (length(item.name) > 0)]))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dynatrace_tag_rules : (
+        v.metric_rule == null || (v.metric_rule.filtering_tag == null || alltrue([for item in v.metric_rule.filtering_tag : (length(item.value) > 0)]))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
