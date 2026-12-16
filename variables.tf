@@ -65,10 +65,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.dynatrace_tag_rules : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.monitor_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.dynatrace_tag_rules : (
         v.log_rule == null || (v.log_rule.filtering_tag == null || alltrue([for item in v.log_rule.filtering_tag : (contains(["Include", "Exclude"], item.action))]))
       )
     ])
-    error_message = "must be one of: Include, Exclude"
+    error_message = "must be one of: \"Include\", \"Exclude\""
   }
   validation {
     condition = alltrue([
@@ -92,7 +100,7 @@ EOT
         v.metric_rule == null || (v.metric_rule.filtering_tag == null || alltrue([for item in v.metric_rule.filtering_tag : (contains(["Include", "Exclude"], item.action))]))
       )
     ])
-    error_message = "must be one of: Include, Exclude"
+    error_message = "must be one of: \"Include\", \"Exclude\""
   }
   validation {
     condition = alltrue([
@@ -110,6 +118,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
